@@ -48,8 +48,10 @@
     <script defer src="{% static 'web/js/base.js' %}"></script>
 
     {% block analytics %}
+        {% comment %}
         <script defer src="https://www.googletagmanager.com/gtag/js?id=G-7KWS6X84KG"></script>
         <script defer src="{% static 'web/js/gtag_init.js' %}"></script>
+        {% endcomment %}
     {% endblock analytics %}
 
     {% block header_links %}
