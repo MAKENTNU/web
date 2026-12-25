@@ -476,3 +476,6 @@ pip-selfcheck.json
 !src/web/static/lib/
 
 .env.docker
+
+# Database backups (e.g. `db.sqlite3.bak-20261223`)
+*.bak*

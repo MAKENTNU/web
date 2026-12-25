@@ -2,8 +2,9 @@ from http import HTTPStatus
 
 from django.conf import settings
 from django.db.models import F
+from django.utils import timezone
 
-from web.models import PageView, Visitor
+from web.models import PageView
 
 IGNORED_PREFIXES = (
     "/static/",
@@ -15,14 +16,6 @@ IGNORED_PREFIXES = (
     "/api/",
     "/i18n/",
 )
-
-
-def _visitor_identifier(request):
-    if getattr(request, "user", None) and request.user.is_authenticated:
-        return f"u:{request.user.pk}"
-    if not request.session.session_key:
-        request.session.save()
-    return f"s:{request.session.session_key}"
 
 
 def _strip_language_prefix(path):
@@ -47,9 +40,8 @@ class PageViewMiddleware:
         if request.method == "GET" and response.status_code == HTTPStatus.OK:
             path = _strip_language_prefix(request.path)
             if not any(path.startswith(p) for p in IGNORED_PREFIXES):
-                obj, _created = PageView.objects.get_or_create(path=path)
+                obj, _created = PageView.objects.get_or_create(
+                    path=path, date=timezone.localdate()
+                )
                 PageView.objects.filter(pk=obj.pk).update(count=F("count") + 1)
-
-                identifier = _visitor_identifier(request)
-                Visitor.objects.update_or_create(identifier=identifier)
         return response

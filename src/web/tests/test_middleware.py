@@ -3,9 +3,8 @@ from django.contrib.sessions.middleware import SessionMiddleware
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase
 
-from users.models import User
 from web.middleware import PageViewMiddleware
-from web.models import PageView, Visitor
+from web.models import PageView
 
 
 class PageViewMiddlewareTests(TestCase):
@@ -59,28 +58,6 @@ class PageViewMiddlewareTests(TestCase):
         request = self._build_request(path="/static/css/x.css")
         self._run(request)
         self.assertFalse(PageView.objects.filter(path="/static/css/x.css").exists())
-
-    def test_anonymous_visitor_tracked_by_session(self):
-        # Anonymous users get a `s:<session_key>` visitor identifier.
-        request = self._build_request(path="/anon/")
-        self._run(request)
-        self.assertEqual(Visitor.objects.count(), 1)
-        self.assertTrue(Visitor.objects.filter(identifier__startswith="s:").exists())
-
-    def test_authenticated_visitor_tracked_by_user(self):
-        # Logged-in users get a `u:<pk>` visitor identifier.
-        user = User.objects.create_user("u1")
-        request = self._build_request(path="/auth/", user=user)
-        self._run(request)
-        self.assertTrue(Visitor.objects.filter(identifier=f"u:{user.pk}").exists())
-
-    def test_visitor_unique_across_visits(self):
-        # Multiple visits from the same user create only one `Visitor` row.
-        user = User.objects.create_user("u1")
-        for path in ["/a/", "/b/", "/c/"]:
-            request = self._build_request(path=path, user=user)
-            self._run(request)
-        self.assertEqual(Visitor.objects.filter(identifier=f"u:{user.pk}").count(), 1)
 
     def test_language_prefix_aggregated_to_canonical_path(self):
         # `/foo/`, `/en/foo/`, `/nb/foo/` all aggregate into `/foo/`.

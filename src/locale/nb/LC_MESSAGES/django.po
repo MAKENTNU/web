@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MAKE NTNU website\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-14 20:52+0200\n"
+"POT-Creation-Date: 2026-12-25 09:44+0100\n"
 "PO-Revision-Date: 2018-10-09 14:05+0200\n"
 "Last-Translator: Sindre Stephansen <sindre@sindrestephansen.com>\n"
 "Language-Team: Norwegian Bokmål <dev@makentnu.no>\n"
@@ -112,7 +112,7 @@ msgid "Front page"
 msgstr "Forsiden"
 
 #: src/announcements/templates/announcements/admin_announcement_list.html:50
-#: src/internal/templates/internal/_stats_filter.html:14
+#: src/internal/templates/internal/statistics.html:28
 msgid "From"
 msgstr "Fra"
 
@@ -128,8 +128,8 @@ msgstr "Legg til kunngjøring"
 #: src/checkin/templates/checkin/admin_suggest_skill.html:37
 #: src/checkin/templates/checkin/profile_detail_internal.html:79
 #: src/docs/views.py:125 src/faq/views.py:76 src/faq/views.py:104
-#: src/internal/views.py:261 src/internal/views.py:460
-#: src/internal/views.py:510
+#: src/internal/views.py:287 src/internal/views.py:486
+#: src/internal/views.py:536
 #: src/make_queue/templates/make_queue/course/printer_3d_course_create.html:12
 #: src/make_queue/templates/make_queue/course/printer_3d_course_list.html:18
 #: src/make_queue/templates/make_queue/machine_list.html:21
@@ -391,7 +391,7 @@ msgid "URL name"
 msgstr "URL-navn"
 
 #: src/contentbox/models.py:23 src/docs/models.py:18 src/internal/models.py:326
-#: src/makerspace/models.py:54 src/news/models.py:44
+#: src/makerspace/models.py:25 src/news/models.py:44
 msgid "title"
 msgstr "tittel"
 
@@ -405,7 +405,7 @@ msgstr "Ekstra rettigheter som kreves for å kunne endre på innholdsboksen."
 #: src/internal/templates/internal/secret_list.html:67
 #: src/make_queue/models/course.py:25 src/make_queue/models/course.py:66
 #: src/make_queue/models/machine.py:202 src/make_queue/models/machine.py:276
-#: src/make_queue/models/reservation.py:374 src/makerspace/models.py:68
+#: src/make_queue/models/reservation.py:374 src/makerspace/models.py:39
 #: src/news/models.py:68 src/news/models.py:274
 msgid "last modified"
 msgstr "sist endret"
@@ -694,7 +694,7 @@ msgid "clickbait"
 msgstr "lokketekst"
 
 #: src/groups/models.py:109 src/internal/models.py:328
-#: src/make_queue/models/course.py:24 src/makerspace/models.py:55
+#: src/make_queue/models/course.py:24 src/makerspace/models.py:26
 msgid "description"
 msgstr "beskrivelse"
 
@@ -705,7 +705,7 @@ msgid "email"
 msgstr "e-post"
 
 #: src/groups/models.py:116 src/makerspace/admin.py:17
-#: src/makerspace/models.py:60 src/news/admin.py:50 src/news/models.py:55
+#: src/makerspace/models.py:31 src/news/admin.py:50 src/news/models.py:55
 msgid "image"
 msgstr "bilde"
 
@@ -940,7 +940,7 @@ msgid "Access for {member} to {name}: {has_access}"
 msgstr "Tilgang for {member} til {name}: {has_access}"
 
 #: src/internal/models.py:332 src/make_queue/models/machine.py:54
-#: src/make_queue/models/machine.py:194 src/makerspace/models.py:65
+#: src/make_queue/models/machine.py:194 src/makerspace/models.py:36
 msgid "priority"
 msgstr "prioritet"
 
@@ -976,6 +976,7 @@ msgstr "kontekst"
 #: src/make_queue/templates/make_queue/course/printer_3d_course_list.html:100
 #: src/make_queue/views/course.py:140
 #: src/news/templates/news/event/event_list_contents.html:26
+#: src/web/models.py:7
 #: src/web/templates/web/forms/widgets/semantic_date.html:11
 #: src/web/templates/web/forms/widgets/semantic_datetime.html:11
 msgid "date"
@@ -989,34 +990,6 @@ msgstr "forfatter"
 #, python-brace-format
 msgid "“{quote}” —{quoted}"
 msgstr "«{quote}» —{quoted}"
-
-#: src/internal/templates/internal/_stats_filter.html:4
-msgid "All time"
-msgstr "All tid"
-
-#: src/internal/templates/internal/_stats_filter.html:5
-msgid "Last week"
-msgstr "Siste uke"
-
-#: src/internal/templates/internal/_stats_filter.html:6
-msgid "Last month"
-msgstr "Siste måned"
-
-#: src/internal/templates/internal/_stats_filter.html:7
-msgid "Last year"
-msgstr "Siste år"
-
-#: src/internal/templates/internal/_stats_filter.html:8
-msgid "Custom"
-msgstr "Egendefinert"
-
-#: src/internal/templates/internal/_stats_filter.html:21
-msgid "To"
-msgstr "Til"
-
-#: src/internal/templates/internal/_stats_filter.html:24
-msgid "Apply"
-msgstr "Bruk"
 
 #: src/internal/templates/internal/base.html:6
 #: src/web/templates/web/header.html:94
@@ -1057,7 +1030,7 @@ msgstr "Historien til MAKE NTNU"
 
 #: src/internal/templates/internal/header.html:35
 #: src/internal/templates/internal/statistics.html:6
-#: src/internal/templates/internal/statistics.html:18
+#: src/internal/templates/internal/statistics.html:16
 msgid "Statistics"
 msgstr "Statistikk"
 
@@ -1087,7 +1060,7 @@ msgstr "Ting som skal gjøres når et nytt medlem tas opp"
 
 #: src/internal/templates/internal/member_list.html:10
 #: src/internal/templates/internal/member_list.html:44
-#: src/internal/views.py:251 src/internal/views.py:357
+#: src/internal/views.py:277 src/internal/views.py:383
 msgid "Member list"
 msgstr "Medlemsliste"
 
@@ -1197,12 +1170,12 @@ msgid "Basic information"
 msgstr "Grunnleggende informasjon"
 
 #: src/internal/templates/internal/member_list.html:326
-#: src/internal/views.py:325
+#: src/internal/views.py:351
 msgid "Membership information"
 msgstr "Medlemskapsinformasjon"
 
 #: src/internal/templates/internal/member_list.html:382
-#: src/internal/views.py:317
+#: src/internal/views.py:343
 msgid "Extra information"
 msgstr "Ekstrainformasjon"
 
@@ -1262,51 +1235,83 @@ msgstr "Skjul – noen er bak meg!"
 msgid "Delay hiding for %(num_seconds)s seconds"
 msgstr "Utsett å skjule i %(num_seconds)s sekunder"
 
+#: src/internal/templates/internal/statistics.html:20
+msgid "Time range"
+msgstr "Tidsintervall"
+
 #: src/internal/templates/internal/statistics.html:22
+msgid "All time"
+msgstr "All tid"
+
+#: src/internal/templates/internal/statistics.html:23
+msgid "Last week"
+msgstr "Siste uke"
+
+#: src/internal/templates/internal/statistics.html:24
+msgid "Last month"
+msgstr "Siste måned"
+
+#: src/internal/templates/internal/statistics.html:25
+msgid "Last year"
+msgstr "Siste år"
+
+#: src/internal/templates/internal/statistics.html:26
+msgid "Custom"
+msgstr "Egendefinert"
+
+#: src/internal/templates/internal/statistics.html:29
+msgid "To"
+msgstr "Til"
+
+#: src/internal/templates/internal/statistics.html:30
+msgid "Show"
+msgstr "Vis"
+
+#: src/internal/templates/internal/statistics.html:35
 msgid "Site traffic"
 msgstr "Sidetrafikk"
 
-#: src/internal/templates/internal/statistics.html:25
+#: src/internal/templates/internal/statistics.html:38
+msgid "Visits today"
+msgstr "Besøk i dag"
+
+#: src/internal/templates/internal/statistics.html:42
 msgid "Total page views"
 msgstr "Totale sidevisninger"
 
-#: src/internal/templates/internal/statistics.html:29
-msgid "Unique visitors"
-msgstr "Unike besøkende"
-
-#: src/internal/templates/internal/statistics.html:33
+#: src/internal/templates/internal/statistics.html:46
 msgid "Most popular pages"
 msgstr "Mest populære sider"
 
-#: src/internal/templates/internal/statistics.html:38
+#: src/internal/templates/internal/statistics.html:51
 msgid "No data yet"
 msgstr "Ingen data ennå"
 
-#: src/internal/templates/internal/statistics.html:48
+#: src/internal/templates/internal/statistics.html:60
 msgid "Average reservations by hour of day"
 msgstr "Gjennomsnittlige reservasjoner per døgntime"
 
-#: src/internal/templates/internal/statistics.html:53
+#: src/internal/templates/internal/statistics.html:63
 msgid "Average number of reservations active during each hour, per day"
 msgstr "Gjennomsnittlig antall aktive reservasjoner per time, per dag"
 
-#: src/internal/templates/internal/statistics.html:69
+#: src/internal/templates/internal/statistics.html:76
 msgid "Total reservations"
 msgstr "Totale reservasjoner"
 
-#: src/internal/templates/internal/statistics.html:73
+#: src/internal/templates/internal/statistics.html:80
 msgid "Total hours reserved"
 msgstr "Totale timer reservert"
 
-#: src/internal/templates/internal/statistics.html:77
+#: src/internal/templates/internal/statistics.html:84
 msgid "Total hours per machine"
 msgstr "Totale timer per maskin"
 
-#: src/internal/templates/internal/statistics.html:81
+#: src/internal/templates/internal/statistics.html:91
 msgid "Number of reservations per machine"
 msgstr "Antall reservasjoner per maskin"
 
-#: src/internal/templates/internal/statistics.html:87
+#: src/internal/templates/internal/statistics.html:100
 msgid "No machine data available."
 msgstr "Ingen maskindata tilgjengelig."
 
@@ -1318,54 +1323,54 @@ msgstr "Oppgi en gyldig e-postadresse som slutter med «@makentnu.no»."
 msgid "Enter a valid format for a semester."
 msgstr "Oppgi et gyldig format for et semester."
 
-#: src/internal/views.py:259
+#: src/internal/views.py:285
 msgid "Add New Member"
 msgstr "Legg til nytt medlem"
 
-#: src/internal/views.py:296
+#: src/internal/views.py:322
 #, python-brace-format
 msgid "Change Information for {full_name}"
 msgstr "Endre informasjonen til {full_name}"
 
-#: src/internal/views.py:358
+#: src/internal/views.py:384
 msgid "Set retired"
 msgstr "Sett panget"
 
-#: src/internal/views.py:364
+#: src/internal/views.py:390
 #, python-brace-format
 msgid "Set member {name} as retired"
 msgstr "Sett medlem {name} som pang"
 
-#: src/internal/views.py:379
+#: src/internal/views.py:405
 msgid "Set quit"
 msgstr "Sett sluttet"
 
-#: src/internal/views.py:388
+#: src/internal/views.py:414
 #, python-brace-format
 msgid "Set member {name} as quit"
 msgstr "Sett medlem {name} som sluttet"
 
-#: src/internal/views.py:453
+#: src/internal/views.py:479
 msgid "Secrets list"
 msgstr "Liste med hemmeligheter"
 
-#: src/internal/views.py:459
+#: src/internal/views.py:485
 msgid "Add Secret"
 msgstr "Legg til hemmelighet"
 
-#: src/internal/views.py:475
+#: src/internal/views.py:501
 msgid "Change Secret"
 msgstr "Endre hemmelighet"
 
-#: src/internal/views.py:500
+#: src/internal/views.py:526
 msgid "Quotes page"
 msgstr "Sitatside"
 
-#: src/internal/views.py:509
+#: src/internal/views.py:535
 msgid "Add Quote"
 msgstr "Legg til sitat"
 
-#: src/internal/views.py:518
+#: src/internal/views.py:544
 msgid "Change Quote"
 msgstr "Endre sitat"
 
@@ -2020,7 +2025,7 @@ msgid "Select equipment type"
 msgstr "Velg utstyrstype"
 
 #: src/make_queue/templates/make_queue/reservation_form.html:78
-#: src/makerspace/models.py:74 src/makerspace/models.py:75
+#: src/makerspace/models.py:45 src/makerspace/models.py:46
 #: src/makerspace/templates/makerspace/equipment/admin_equipment_list.html:6
 #: src/makerspace/templates/makerspace/equipment/admin_equipment_list.html:14
 #: src/makerspace/templates/makerspace/makerspace.html:17
@@ -2323,59 +2328,7 @@ msgstr "Endre regel for {machine_type}"
 msgid "Image of {equipment}."
 msgstr "Bilde av {equipment}."
 
-#: src/makerspace/models.py:25
-msgid "path"
-msgstr ""
-
-#: src/makerspace/models.py:26
-msgid "count"
-msgstr ""
-
-#: src/makerspace/models.py:27
-#, fuzzy
-#| msgid "last modified"
-msgid "last visited"
-msgstr "sist endret"
-
-#: src/makerspace/models.py:31
-#, fuzzy
-#| msgid "Total page views"
-msgid "page view"
-msgstr "Totale sidevisninger"
-
-#: src/makerspace/models.py:32
-#, fuzzy
-#| msgid "Total page views"
-msgid "page views"
-msgstr "Totale sidevisninger"
-
-#: src/makerspace/models.py:40
-msgid "identifier"
-msgstr ""
-
-#: src/makerspace/models.py:42
-msgid "first seen"
-msgstr ""
-
-#: src/makerspace/models.py:43
-#, fuzzy
-#| msgid "last checked in"
-msgid "last seen"
-msgstr "sist sjekket inn"
-
-#: src/makerspace/models.py:46
-#, fuzzy
-#| msgid "Unique visitors"
-msgid "visitor"
-msgstr "Unike besøkende"
-
-#: src/makerspace/models.py:47
-#, fuzzy
-#| msgid "Unique visitors"
-msgid "visitors"
-msgstr "Unike besøkende"
-
-#: src/makerspace/models.py:66
+#: src/makerspace/models.py:37
 msgid "If specified, the equipment is sorted ascending by this value."
 msgstr "Hvis spesifisert, sorteres utstyret stigende på denne verdien."
 
@@ -3159,6 +3112,26 @@ msgstr ""
 msgid "These provided fields are not defined in the API."
 msgstr "Disse oppgitte feltene er ikke definert i API-et."
 
+#: src/web/models.py:6
+msgid "path"
+msgstr "sti"
+
+#: src/web/models.py:8
+msgid "count"
+msgstr "antall"
+
+#: src/web/models.py:9
+msgid "last visited"
+msgstr "sist besøkt"
+
+#: src/web/models.py:16
+msgid "page view"
+msgstr "sidevisning"
+
+#: src/web/models.py:17
+msgid "page views"
+msgstr "sidevisninger"
+
 #: src/web/multilingual/formfields.py:20
 msgid "One or more languages have no content."
 msgstr "Ett eller flere språk mangler innhold."
@@ -3396,8 +3369,26 @@ msgstr "Velg verdi"
 msgid "Search places"
 msgstr "Søk etter steder"
 
-#~ msgid "Time range"
-#~ msgstr "Tidsintervall"
+#~ msgid "Apply"
+#~ msgstr "Bruk"
+
+#~ msgid "Unique visitors"
+#~ msgstr "Unike besøkende"
+
+#, fuzzy
+#~| msgid "last checked in"
+#~ msgid "last seen"
+#~ msgstr "sist sjekket inn"
+
+#, fuzzy
+#~| msgid "Unique visitors"
+#~ msgid "visitor"
+#~ msgstr "Unike besøkende"
+
+#, fuzzy
+#~| msgid "Unique visitors"
+#~ msgid "visitors"
+#~ msgstr "Unike besøkende"
 
 #~ msgid ""
 #~ "Note: site-traffic numbers below are all-time and not affected by this "

@@ -7,9 +7,7 @@
 
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'internal/css/statistics.css' %}"/>
-    <script>var STATISTICS_DATA_URL = "{% url 'api_statistics_data' %}";</script>
-    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script defer src="{% static 'web/js/date_utils.js' %}"></script>
+    <script defer src="{% static 'lib/chartjs/chart.umd.min.js' %}"></script>
     <script defer src="{% static 'internal/js/statistics_charts.js' %}"></script>
 {% endblock extra_head %}
 
@@ -17,17 +15,32 @@
 <div class="ui container statistics-page">
     <h1 class="ui text-centered make-col-blue header">{% translate "Statistics" %}</h1>
 
-    {# Page-view summary (no filter — model stores totals only) #}
+    {# One time range for the whole page. Submitting reloads it with the numbers recalculated #}
+    <form class="stats-filter" method="get">
+        <label for="stats-range">{% translate "Time range" %}</label>
+        <select id="stats-range" name="range">
+            <option value="all"    {% if selected_range == "all"    %}selected{% endif %}>{% translate "All time" %}</option>
+            <option value="week"   {% if selected_range == "week"   %}selected{% endif %}>{% translate "Last week" %}</option>
+            <option value="month"  {% if selected_range == "month"  %}selected{% endif %}>{% translate "Last month" %}</option>
+            <option value="year"   {% if selected_range == "year"   %}selected{% endif %}>{% translate "Last year" %}</option>
+            <option value="custom" {% if selected_range == "custom" %}selected{% endif %}>{% translate "Custom" %}</option>
+        </select>
+        <input type="date" name="from" value="{{ custom_from }}" aria-label="{% translate "From" %}"/>
+        <input type="date" name="to" value="{{ custom_to }}" aria-label="{% translate "To" %}"/>
+        <button class="ui mini make-bg-blue button" type="submit">{% translate "Show" %}</button>
+    </form>
+
+    {# Page-view summary. Not affected by the time range above - the counts are cumulative #}
     <section class="stats-section">
         <h2 class="make-col-blue header">{% translate "Site traffic" %}</h2>
         <div class="stats-grid">
             <div class="stats-box">
-                <div class="stats-box-header">{% translate "Total page views" %}</div>
-                <div class="stats-big-number">{{ page_views.total_visits }}</div>
+                <div class="stats-box-header">{% translate "Visits today" %}</div>
+                <div class="stats-big-number">{{ page_views.visits_today }}</div>
             </div>
             <div class="stats-box">
-                <div class="stats-box-header">{% translate "Unique visitors" %}</div>
-                <div class="stats-big-number">{{ page_views.unique_visitors }}</div>
+                <div class="stats-box-header">{% translate "Total page views" %}</div>
+                <div class="stats-big-number">{{ page_views.total_visits }}</div>
             </div>
             <div class="stats-box stats-box-wide">
                 <div class="stats-box-header">{% translate "Most popular pages" %}</div>
@@ -44,10 +57,7 @@
 
     {# Average reservations active per hour of day #}
     <section class="stats-section">
-        <div class="stats-section-head">
-            <h2 class="make-col-blue header">{% translate "Average reservations by hour of day" %}</h2>
-            {% include "internal/_stats_filter.html" with f=time_filter %}
-        </div>
+        <h2 class="make-col-blue header">{% translate "Average reservations by hour of day" %}</h2>
         <div class="stats-grid">
             <div class="stats-box stats-box-wide">
                 <div class="stats-box-header">{% translate "Average number of reservations active during each hour, per day" %}</div>
@@ -57,13 +67,10 @@
         </div>
     </section>
 
-    {# Per machine-type sections #}
+    {# One section per machine type #}
     {% for group in machine_type_groups %}
         <section class="stats-section">
-            <div class="stats-section-head">
-                <h2 class="make-col-blue header">{{ group.name }}</h2>
-                {% include "internal/_stats_filter.html" with f=group.filter %}
-            </div>
+            <h2 class="make-col-blue header">{{ group.name }}</h2>
             <div class="stats-grid">
                 <div class="stats-box">
                     <div class="stats-box-header">{% translate "Total reservations" %}</div>
@@ -75,11 +82,17 @@
                 </div>
                 <div class="stats-box">
                     <div class="stats-box-header">{% translate "Total hours per machine" %}</div>
-                    {% with hid=group.slug|add:"-hours" %}{{ group.total_hours|json_script:hid }}<canvas class="machine-chart" data-source="{{ hid }}" data-kind="hours" height="260"></canvas>{% endwith %}
+                    {% with hid=group.slug|add:"-hours" %}
+                        {{ group.total_hours|json_script:hid }}
+                        <canvas class="machine-chart" data-source="{{ hid }}" data-kind="hours" height="260"></canvas>
+                    {% endwith %}
                 </div>
                 <div class="stats-box">
                     <div class="stats-box-header">{% translate "Number of reservations per machine" %}</div>
-                    {% with cid=group.slug|add:"-counts" %}{{ group.counts|json_script:cid }}<canvas class="machine-chart" data-source="{{ cid }}" data-kind="counts" height="260"></canvas>{% endwith %}
+                    {% with cid=group.slug|add:"-counts" %}
+                        {{ group.counts|json_script:cid }}
+                        <canvas class="machine-chart" data-source="{{ cid }}" data-kind="counts" height="260"></canvas>
+                    {% endwith %}
                 </div>
             </div>
         </section>
