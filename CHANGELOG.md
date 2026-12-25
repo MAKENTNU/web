@@ -12,7 +12,6 @@ Lastly, a new [release](https://github.com/MAKENTNU/web/releases) must be create
 
 ## Unreleased
 
-
 ### New features
 - Internal statistics page showing site traffic, average reservations per hour of day, and per-machine-type usage, filtered by a time range (last week/month/year, or a custom interval) (MAKENTNU/web#819)
 
@@ -25,6 +24,21 @@ Lastly, a new [release](https://github.com/MAKENTNU/web/releases) must be create
 
 ### Other changes
 - Added a `PageView` model and a `PageViewMiddleware` that counts page views per path per day, aggregating language-prefixed paths to their canonical form (MAKENTNU/web#819)
+
+## 2026-11-09 (MAKENTNU/web#839)
+
+### New features
+- Added guidance hours to the internal pages (MAKENTNU/web#816)
+- Sponsor page under Makerverkstedet (MAKENTNU/web#835)
+
+
+### Improvements
+
+
+### Fixes
+
+
+### Other changes
 
 
 ## 2026-03-26 (MAKENTNU/web#810)
@@ -39,6 +53,8 @@ Lastly, a new [release](https://github.com/MAKENTNU/web/releases) must be create
 
 ### Other changes
 - Added custom front page logo on [makentnu.dev](https://makentnu.dev/) (MAKENTNU/web#781)
+- Stopped generating `#:` comments in `.po` files (MAKENTNU/web#806)
+- Stopped generating `#, fuzzy` translations in `.po` files (MAKENTNU/web#806)
 
 
 ## 2025-10-26 (MAKENTNU/web#779)
