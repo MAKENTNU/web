@@ -37,3 +37,22 @@ class WebAdminSite(admin.AdminSite):
 
         app_list.sort(key=app_sorting_key)
         return app_list
+
+
+class PageViewAdmin(admin.ModelAdmin):
+    list_display = ("path", "date", "count", "last_visited")
+    search_fields = ("path",)
+    list_filter = ("date",)
+    readonly_fields = ("path", "date", "count", "last_visited")
+    ordering = ("-date", "-count")
+
+
+def register_models():
+    """Registers ``web``-app models on the admin site.
+
+    Called from ``WebAdminConfig.ready()`` to avoid the chicken-and-egg of
+    importing ``WebAdminSite`` while the admin module is still loading.
+    """
+    from web.models import PageView
+
+    admin.site.register(PageView, PageViewAdmin)

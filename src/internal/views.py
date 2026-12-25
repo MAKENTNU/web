@@ -1,16 +1,27 @@
 from abc import ABC
+from collections import defaultdict
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin, UserPassesTestMixin
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Sum
+from django.db.models.functions import Lower
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import CreateView, DeleteView, ListView, UpdateView, View
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    ListView,
+    TemplateView,
+    UpdateView,
+    View,
+)
 from django.views.generic.detail import SingleObjectMixin
 
 from contentbox.views import ContentBoxDetailView, ContentBoxUpdateView
@@ -28,11 +39,14 @@ from internal.forms import (
 )
 from internal.models import GuidanceHour, Member, Quote, Secret, SystemAccess
 from make_queue.models.course import Printer3DCourse
+from make_queue.models.machine import Machine, MachineType
+from make_queue.models.reservation import Reservation
 from util.view_utils import (
     CustomFieldsetFormMixin,
     PreventGetRequestsMixin,
     UTF8JsonResponse,
 )
+from web.models import PageView
 
 
 class InternalContentBoxDetailView(ContentBoxDetailView):
@@ -47,6 +61,186 @@ class InternalContentBoxDetailView(ContentBoxDetailView):
 
 class HomeView(InternalContentBoxDetailView):
     template_name = "internal/home.html"
+
+
+class StatisticsView(TemplateView):
+    """The internal statistics page."""
+
+    TOP_PAGES_LIMIT = 10
+    RANGE_PRESETS = {"week": 7, "month": 30, "year": 365}
+
+    template_name = "internal/statistics.html"
+
+    def get_range(self):
+        """
+        The time range the whole page is filtered by, read from the query
+        string. `range` is week, month, year or custom; custom also reads the
+        `from` and `to` dates. Returns (None, None) when nothing is selected,
+        which means all time.
+        """
+        params = self.request.GET
+        selected = params.get("range")
+        now = timezone.now()
+
+        if selected in self.RANGE_PRESETS:
+            return now - timedelta(days=self.RANGE_PRESETS[selected]), now
+
+        if selected == "custom":
+            tz = timezone.get_current_timezone()
+            from_date = parse_date(params.get("from") or "")
+            to_date = parse_date(params.get("to") or "")
+            start = (
+                datetime.combine(from_date, datetime.min.time(), tzinfo=tz)
+                if from_date
+                else None
+            )
+            end = (
+                datetime.combine(to_date, datetime.max.time(), tzinfo=tz)
+                if to_date
+                else None
+            )
+            return start, end
+
+        return None, None
+
+    def filtered_reservations(self, **extra):
+        """
+        The reservations the page counts: those inside the selected time
+        range, leaving out special reservations and ones belonging to an
+        event, so that the numbers show ordinary member usage.
+        """
+        qs = Reservation.objects.filter(special=False, event__isnull=True, **extra)
+        start, end = self.get_range()
+        if start:
+            qs = qs.filter(start_time__gte=start)
+        if end:
+            qs = qs.filter(start_time__lte=end)
+        return qs
+
+    def get_time_distribution(self):
+        """
+        For each hour of the day, the average number of reservations that were
+        active during that hour. Walks through every reservation, counts the
+        hours it covers, and divides by the number of days that had any
+        reservations at all.
+        """
+        counts_per_hour = [0] * 24
+        days_seen = set()
+        for r in self.filtered_reservations().values("start_time", "end_time"):
+            # The database stores UTC; the chart should show Norwegian hours
+            start = timezone.localtime(r["start_time"]).replace(
+                minute=0, second=0, microsecond=0
+            )
+            end = timezone.localtime(r["end_time"])
+            hour = start
+            while hour < end:
+                counts_per_hour[hour.hour] += 1
+                days_seen.add(hour.date())
+                hour += timedelta(hours=1)
+        n_days = len(days_seen) or 1
+        return {h: round(counts_per_hour[h] / n_days, 2) for h in range(24)}
+
+    def get_machine_type_stats(self):
+        """
+        One entry per machine type that has machines, with the totals and the
+        per-machine numbers the charts are drawn from.
+        """
+        groups = []
+        for machine_type in MachineType.objects.order_by("priority"):
+            machines = list(
+                Machine.objects.filter(machine_type=machine_type).order_by(
+                    Lower("name")
+                )
+            )
+            if not machines:
+                continue
+
+            # Fetched in one query and grouped here, rather than one query per machine
+            reservations_by_machine_pk = defaultdict(list)
+            for r in self.filtered_reservations(
+                machine__machine_type=machine_type
+            ).values("start_time", "end_time", "machine_id"):
+                reservations_by_machine_pk[r["machine_id"]].append(
+                    (r["start_time"], r["end_time"])
+                )
+
+            per_machine = []
+            for machine in machines:
+                reservations = reservations_by_machine_pk.get(machine.pk, [])
+                hours = (
+                    sum((end - start).total_seconds() for start, end in reservations)
+                    / 3600
+                )
+                per_machine.append(
+                    {
+                        "pk": machine.pk,
+                        "name": machine.name,
+                        "hours": round(hours, 1),
+                        "count": len(reservations),
+                    }
+                )
+
+            # Shown even when empty in the selected range, so the section header
+            # does not disappear when someone picks a short time range
+            groups.append(
+                {
+                    "name": str(machine_type.name),
+                    "slug": f"mt-{machine_type.pk}",
+                    "total_hours": [
+                        {"pk": d["pk"], "name": d["name"], "len": d["hours"]}
+                        for d in per_machine
+                    ],
+                    "counts": [
+                        {
+                            "pk": d["pk"],
+                            "name": d["name"],
+                            "number_of_reservations": d["count"],
+                        }
+                        for d in per_machine
+                    ],
+                    "reservation_count": sum(d["count"] for d in per_machine),
+                    "total_hours_sum": round(sum(d["hours"] for d in per_machine), 1),
+                }
+            )
+        return groups
+
+    def get_page_view_stats(self):
+        """
+        Site traffic: how many page views there have been today, how many in
+        total, and the most visited paths. Each path has one row per day, so
+        the totals are sums rather than single values.
+        """
+        qs = PageView.objects.all()
+        total = qs.aggregate(total=Sum("count"))["total"] or 0
+        today = (
+            qs.filter(date=timezone.localdate()).aggregate(total=Sum("count"))["total"]
+            or 0
+        )
+        top = list(
+            qs.values("path")
+            .annotate(count=Sum("count"))
+            .order_by("-count")[: self.TOP_PAGES_LIMIT]
+        )
+        return {
+            "visits_today": today,
+            "total_visits": total,
+            "top_pages": top,
+        }
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        params = self.request.GET
+        context.update(
+            {
+                "machine_type_groups": self.get_machine_type_stats(),
+                "time": self.get_time_distribution(),
+                "page_views": self.get_page_view_stats(),
+                "selected_range": params.get("range") or "all",
+                "custom_from": params.get("from", ""),
+                "custom_to": params.get("to", ""),
+            }
+        )
+        return context
 
 
 class CommitteeBulletinBoardView(InternalContentBoxDetailView):

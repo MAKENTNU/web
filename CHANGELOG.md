@@ -13,6 +13,7 @@ Lastly, a new [release](https://github.com/MAKENTNU/web/releases) must be create
 ## Unreleased
 
 ### New features
+- Internal statistics page showing site traffic, average reservations per hour of day, and per-machine-type usage, filtered by a time range (last week/month/year, or a custom interval) (MAKENTNU/web#819)
 
 
 ### Improvements
@@ -22,7 +23,7 @@ Lastly, a new [release](https://github.com/MAKENTNU/web/releases) must be create
 
 
 ### Other changes
-
+- Added a `PageView` model and a `PageViewMiddleware` that counts page views per path per day, aggregating language-prefixed paths to their canonical form (MAKENTNU/web#819)
 
 ## 2026-11-09 (MAKENTNU/web#839)
 
